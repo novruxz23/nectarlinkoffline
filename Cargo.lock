@@ -2467,7 +2467,7 @@ dependencies = [
  "n0-future",
  "nectarlink-adb",
  "nectarlink-protocol",
- "netdev 0.46.3",
+ "netdev 0.48.1",
  "noq-proto",
  "rand",
  "ring",
@@ -2610,6 +2610,28 @@ dependencies = [
  "libc",
  "mac-addr",
  "ndk-context",
+ "netlink-packet-core 0.9.0",
+ "netlink-packet-route 0.33.0",
+ "netlink-sys 0.9.0",
+ "objc2-core-foundation",
+ "objc2-system-configuration",
+ "once_cell",
+ "plist",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "netdev"
+version = "0.48.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5d2d03a8549713c9017d647eeb25c7e472c3fdb5ee35da3c2060c1b604b8ae8"
+dependencies = [
+ "block2",
+ "dispatch2",
+ "dlopen2",
+ "ipnet",
+ "libc",
+ "mac-addr",
  "netlink-packet-core 0.9.0",
  "netlink-packet-route 0.33.0",
  "netlink-sys 0.9.0",
