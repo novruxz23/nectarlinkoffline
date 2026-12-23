@@ -21,7 +21,7 @@ jobs:
       - name: EXE derle
         run: |
           pip install pywebview pyinstaller
-          pyinstaller --onefile --windowed --noconfirm --collect-all pythonnet --collect-all clr_loader --add-data "www;www" --name GitKolay main.py
+          pyinstaller --onefile --windowed --noconfirm --icon="assets/icon.ico" --version-file="version_info.txt" --collect-all pythonnet --collect-all clr_loader --add-data "www;www" --add-data "assets;assets" --name GitKolay main.py
 
       - name: GitKolay.exe yükle
         uses: actions/upload-artifact@v4
@@ -47,12 +47,34 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Python Pillow kur (Android ikon)
+        run: pip install pillow
+
       - name: Capacitor APK derle
         run: |
           npm init -y
           npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0
           npx cap init "GitKolay" "com.gitkolay.app" --web-dir www
           npx cap add android
+          python3 - << 'PY'
+          import os
+          from PIL import Image
+          src = Image.open('assets/icon.png').convert('RGBA')
+          sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192,
+          }
+          res = 'android/app/src/main/res'
+          for folder, px in sizes.items():
+            d = os.path.join(res, folder)
+            if os.path.isdir(d):
+              resized = src.resize((px, px), Image.LANCZOS)
+              resized.save(os.path.join(d, 'ic_launcher.png'))
+              resized.save(os.path.join(d, 'ic_launcher_round.png'))
+          PY
           npx cap sync android
           cd android
           chmod +x gradlew
