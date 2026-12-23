@@ -1,0 +1,65 @@
+name: GitKolay EXE ve APK Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - name: Dosyaları al
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: EXE derle
+        run: |
+          pip install pywebview pyinstaller
+          pyinstaller --onefile --windowed --noconfirm --collect-all pythonnet --collect-all clr_loader --add-data "www;www" --name GitKolay main.py
+
+      - name: GitKolay.exe yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitKolay-Windows-EXE
+          path: dist/GitKolay.exe
+
+  build-android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dosyaları al
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Capacitor APK derle
+        run: |
+          npm init -y
+          npm install @capacitor/core@^7.0.0 @capacitor/cli@^7.0.0 @capacitor/android@^7.0.0
+          npx cap init "GitKolay" "com.gitkolay.app" --web-dir www
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: GitKolay.apk yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitKolay-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

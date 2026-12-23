@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GitKolay" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#f4f5f7" />
+  <title>GitKolay</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-soft: #f7f8fa;
+      --line: rgba(15, 23, 42, 0.075);
+      --line-strong: rgba(15, 23, 42, 0.14);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --muted-2: #94a3b8;
+      --accent: #0f172a;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --green: #10b981;
+      --green-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-soft: #fef2f2;
+      --shadow-card: 0 12px 36px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 18px 44px rgba(15, 23, 42, 0.095), 0 2px 6px rgba(15, 23, 42, 0.045);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(255, 255, 255, 0.98) 0px, transparent 52%),
+        radial-gradient(at 88% 92%, rgba(219, 234, 254, 0.55) 0px, transparent 50%),
+        radial-gradient(at 80% 10%, rgba(236, 253, 245, 0.5) 0px, transparent 45%);
+      background-attachment: fixed;
+      border-radius: 0;
+    }
+
+
+    /* Desktop frameless window: native Win32 SetWindowRgn clips the exact rounded shape (no white square corners) */
+    body.is-desktop {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Uploaded files box inside Success card */
+    .uploaded-files-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid rgba(15, 23, 42, 0.065);
+      border-radius: 20px;
+      overflow: hidden;
+      text-align: left;
+      margin-top: 6px;
+    }
+    .uploaded-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 15px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+      font-size: 13px;
+    }
+    .uploaded-file-row:last-child { border-bottom: none; }
+    .uf-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .uf-icon {
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .uf-name {
+      color: #0f172a;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .uf-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Live Actions section */
+    .actions-section {
+      width: 100%;
+      margin-top: 14px;
+      text-align: left;
+      animation: viewEnter 0.42s var(--spring) 0.14s both;
+    }
+    .actions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .actions-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .actions-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+      transition: transform 0.18s var(--bounce), background 0.16s ease;
+    }
+    .actions-all-btn:hover { background: #f8fafc; transform: translateY(-1px); }
+
+    .action-run-card {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s var(--bounce), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .action-run-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--line-strong);
+    }
+    .ar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ar-status-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ar-status-icon.success { background: #10b981; color: #fff; }
+    .ar-status-icon.failure { background: #ef4444; color: #fff; }
+    .ar-status-icon.running { background: #dbeafe; color: #2563eb; }
+    .ar-status-icon.queued  { background: #fef3c7; color: #d97706; }
+
+    .ar-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ar-sub {
+      font-size: 11.5px;
+      color: var(--muted-2);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .ar-branch {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .ar-dur {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .success-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+    }
+    .success-empty-actions {
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted-2);
+      text-align: center;
+    }
+
+
+    .hidden { display: none !important; }
+
+    /* Keyframes */
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.975); filter: blur(4px); }
+      to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.84) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-6px); }
+    }
+    @keyframes pulseRing {
+      0%   { transform: scale(0.95); opacity: 0.65; }
+      70%  { transform: scale(1.26); opacity: 0; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 48; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.94); }
+      to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes confettiFall {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+      40%           { transform: scale(1); opacity: 1; }
+    }
+
+    .anim-view {
+      animation: viewEnter 0.42s var(--spring) both;
+    }
+
+    .stagger-1 { animation: viewEnter 0.42s var(--spring) 0.04s both; }
+    .stagger-2 { animation: viewEnter 0.42s var(--spring) 0.11s both; }
+    .stagger-3 { animation: viewEnter 0.42s var(--spring) 0.18s both; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.14); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.24); }
+
+    /* Header (integrated drag region for frameless Windows app) */
+    .app-header {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 18px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 4px 6px 4px 0;
+      border-radius: 16px;
+      transition: transform 0.2s var(--bounce);
+    }
+    .brand-btn:active { transform: scale(0.95); }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: transform 0.28s var(--bounce), box-shadow 0.2s ease;
+    }
+    .brand-btn:hover .brand-icon {
+      transform: rotate(-6deg) scale(1.05);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+      cursor: pointer;
+      transition: transform 0.22s var(--bounce), box-shadow 0.2s ease, border-color 0.2s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+      color: var(--ink);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.gear:hover svg { transform: rotate(45deg); }
+    .icon-btn.gear svg { transition: transform 0.35s var(--spring); }
+
+    .status-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--amber);
+      box-shadow: 0 0 0 2px var(--surface);
+      transition: background 0.25s ease;
+    }
+    .status-dot.connected { background: var(--green); }
+
+    /* Integrated frameless window controls (shown only in Desktop EXE) */
+    .win-controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
+    }
+    body.is-desktop .win-controls {
+      display: flex;
+    }
+    .win-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.18s var(--bounce);
+    }
+    .win-btn:hover { background: #f1f5f9; color: var(--ink); }
+    .win-btn:active { transform: scale(0.88); }
+    .win-btn.close:hover { background: #fee2e2; color: #dc2626; }
+
+    /* Main Stage */
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 18px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Soft Card */
+    .soft-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s var(--spring), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .hero-card {
+      padding: 40px 28px 36px;
+      text-align: center;
+      border: 2px dashed transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card.drop-active {
+      border-color: var(--blue);
+      background: #f8fbff;
+      transform: scale(1.015);
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12);
+    }
+
+    .hero-icon-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-icon-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.055);
+      animation: pulseRing 2.8s ease-out infinite;
+    }
+    .hero-icon-box {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #f8fafc, #eef2f6);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      animation: floatSlow 3.8s ease-in-out infinite;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .hero-sub {
+      margin: 8px auto 0;
+      max-width: 300px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 52px;
+      min-width: 214px;
+      padding: 0 26px;
+      border: none;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+      transition: transform 0.22s var(--bounce), background 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #1e293b;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.96); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+
+    .btn-soft {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      color: #1e293b;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s var(--bounce), background 0.18s ease;
+    }
+    .btn-soft:hover { background: #e2e8f0; transform: translateY(-1px); }
+    .btn-soft:active { transform: scale(0.96); }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s var(--bounce), background 0.18s ease, color 0.18s ease;
+    }
+    .pill-btn:hover { background: #e2e8f0; color: var(--ink); }
+    .pill-btn:active { transform: scale(0.95); }
+
+    .status-pill-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: transform 0.2s var(--bounce), box-shadow 0.2s ease;
+    }
+    .status-pill:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); }
+    .status-pill:active { transform: scale(0.96); }
+    .dot-inline {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+    .dot-inline.connected { background: var(--green); }
+
+    /* Option Grid */
+    .stack-gap { display: flex; flex-direction: column; gap: 14px; }
+
+    .folder-summary {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .folder-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+    .badge-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--bounce);
+    }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-green { background: var(--green-soft); color: #059669; }
+    .badge-slate { background: #f1f5f9; color: var(--ink); }
+
+    .summary-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .summary-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .choose-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-2);
+      letter-spacing: 0.02em;
+      margin: 4px 0 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 480px) {
+      .options-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .option-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: transform 0.28s var(--bounce), box-shadow 0.25s ease, border-color 0.2s ease;
+    }
+    .option-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--line-strong);
+    }
+    .option-card:hover .badge-icon { transform: scale(1.1) rotate(-4deg); }
+    .option-card:active { transform: scale(0.97); }
+
+    .option-title { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+    .option-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 5px 0 0; }
+
+    /* Forms */
+    .top-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.045);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: transform 0.2s var(--bounce), background 0.16s ease;
+    }
+    .nav-pill:hover { background: #f8fafc; transform: translateY(-1px); }
+    .nav-pill:active { transform: scale(0.94); }
+
+    .form-card { padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+    .form-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+    .form-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 15px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .field-input:focus {
+      background: var(--surface);
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.055);
+    }
+    .field-input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+    .field-input.with-icon-left { padding-left: 40px; }
+    .field-input.with-icon-right { padding-right: 42px; }
+
+    .input-wrap { position: relative; }
+    .input-icon-left {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted-2);
+      pointer-events: none;
+      display: flex;
+    }
+    .input-icon-right {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted-2);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 10px;
+      display: flex;
+      transition: color 0.15s ease;
+    }
+    .input-icon-right:hover { color: var(--ink); }
+
+    /* Segmented toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.04);
+      gap: 4px;
+    }
+    .seg-btn {
+      height: 38px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s var(--spring), color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Repo list */
+    .repo-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .repo-item {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 0.18s var(--bounce), background 0.16s ease, border-color 0.16s ease;
+    }
+    .repo-item:hover { background: #eef2f6; transform: translateX(2px); }
+    .repo-item:active { transform: scale(0.985); }
+    .repo-item.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    }
+    .repo-item-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .repo-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .repo-item.selected .repo-item-meta { color: #cbd5e1; }
+
+    .selected-bar {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: viewEnter 0.25s var(--spring) both;
+    }
+    .row-2-1 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    /* File preview drawer */
+    .preview-drawer {
+      padding: 8px 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      animation: viewEnter 0.28s var(--spring) both;
+    }
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.045);
+      font-size: 12px;
+    }
+    .preview-row:last-child { border-bottom: none; }
+    .preview-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preview-size { color: var(--muted-2); font-size: 11px; flex-shrink: 0; }
+
+    /* Uploading Progress Ring */
+    .upload-card {
+      padding: 40px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+    .ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 7; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 251.3;
+      stroke-dashoffset: 251.3;
+      transition: stroke-dashoffset 0.3s var(--spring);
+    }
+    .ring-pct {
+      position: absolute;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f172a, #2563eb, #10b981, #0f172a);
+      background-size: 200% 100%;
+      animation: shimmer 2.2s linear infinite;
+      transition: width 0.25s var(--spring);
+    }
+    .dots-row {
+      display: inline-flex;
+      gap: 5px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .dots-row span {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--muted-2);
+      animation: dotBounce 1.2s infinite ease-in-out;
+    }
+    .dots-row span:nth-child(2) { animation-delay: 0.16s; }
+    .dots-row span:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Success */
+    .success-card {
+      padding: 42px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .success-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.48s var(--bounce) both;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.2);
+    }
+    .check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: drawCheck 0.55s var(--spring) 0.18s forwards;
+    }
+    .success-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+      width: 100%;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiFall 0.95s var(--spring) forwards;
+    }
+
+    /* Settings Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: modalFade 0.2s ease both;
+    }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; padding: 18px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 32px 32px 0 0;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: sheetUp 0.34s var(--spring) both;
+    }
+    @media (min-width: 520px) {
+      .modal-sheet { border-radius: 30px; }
+    }
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-body {
+      padding: 20px 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .section-cap {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 10px;
+    }
+    .divider-top { padding-top: 18px; border-top: 1px solid var(--line); }
+
+    /* Connected profile row */
+    .profile-box {
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .profile-avatar { width: 40px; height: 40px; border-radius: 999px; background: #e2e8f0; flex-shrink: 0; }
+    .profile-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .profile-handle { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+    /* Smooth Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #334155;
+      padding: 4px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      transition: background 0.22s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+      transition: transform 0.26s var(--bounce);
+    }
+    .switch input:checked + .slider { background: var(--ink); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+
+    .auth-err {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 15px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.16s ease, transform 0.18s var(--bounce);
+    }
+    .history-item:hover { background: #eef2f6; transform: translateX(2px); }
+
+    /* Toast */
+    .toast-layer {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ink);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.2);
+      white-space: nowrap;
+      animation: toastIn 0.28s var(--bounce) both;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.success { background: #059669; }
+    .toast.error { background: #dc2626; }
+
+    .spinner { animation: spin 0.85s linear infinite; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .link-blue { color: var(--blue); font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .link-blue:hover { text-decoration: underline; }
+    .muted-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .flex-center { display: flex; justify-content: center; }
+    .text-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; transition: color 0.15s ease, background 0.15s ease; }
+    .text-btn:hover { color: var(--ink); background: rgba(15, 23, 42, 0.04); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Layer -->
+  <div id="toast-container" class="toast-layer"></div>
+
+  <!-- Hidden File Inputs -->
+  <input id="input-folder" type="file" webkitdirectory directory multiple class="hidden" />
+  <input id="input-files" type="file" multiple class="hidden" />
+  <input id="input-zip" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" />
+
+  <!-- Integrated Frameless App Bar (Draggable in Desktop EXE) -->
+  <header class="app-header pywebview-drag-region">
+    <button id="btn-brand-home" type="button" class="brand-btn" title="Ana ekran">
+      <span class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="6" y1="3" x2="6" y2="15"></line>
+          <circle cx="18" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <path d="M18 9a9 9 0 0 1-9 9"></path>
+        </svg>
+      </span>
+      <span class="brand-title">GitKolay</span>
+    </button>
+
+    <div class="header-actions">
+      <button id="btn-open-settings" type="button" class="icon-btn gear" aria-label="Ayarlar" title="Ayarlar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span id="header-status-dot" class="status-dot"></span>
+      </button>
+
+      <!-- Custom Frameless Window Controls (Visible only on Windows EXE) -->
+      <div class="win-controls">
+        <button id="btn-win-min" type="button" class="win-btn" aria-label="Küçült" title="Küçült">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button id="btn-win-max" type="button" class="win-btn" aria-label="Büyüt" title="Büyüt / Küçült">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
+        </button>
+        <button id="btn-win-close" type="button" class="win-btn close" aria-label="Kapat" title="Kapat">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered App Stage -->
+  <main class="main-stage">
+
+    <!-- VIEW 1: Home / Pick Folder -->
+    <section id="view-home" class="anim-view">
+      <div id="drop-zone" class="soft-card hero-card">
+        <div class="hero-icon-wrap">
+          <div class="hero-icon-ring"></div>
+          <div class="hero-icon-box">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+              <path d="M12 10v6"></path>
+              <path d="m9 13 3-3 3 3"></path>
+            </svg>
+          </div>
+        </div>
+
+        <h1 id="hero-title" class="hero-title">Klasörünü seç</h1>
+        <p id="hero-sub" class="hero-sub">Klasörü buraya sürükle ya da aşağıdan seç, tek tıkla GitHub'a gönderelim.</p>
+
+        <div class="hero-actions">
+          <label id="btn-hero-primary" for="input-folder" class="btn-primary">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span id="btn-hero-primary-text">Klasör Seç</span>
+          </label>
+          <label id="btn-hero-secondary" for="input-files" class="pill-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <span id="btn-hero-secondary-text">veya dosya / .zip seç</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="status-pill-wrap">
+        <button id="btn-status-pill" type="button" class="status-pill">
+          <span id="pill-dot" class="dot-inline"></span>
+          <span id="pill-text">GitHub bağlı değil — Ayarlar'dan bağla</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Choose Action -->
+    <section id="view-choose" class="hidden stack-gap">
+      <div class="soft-card folder-summary stagger-1">
+        <div class="folder-summary-left">
+          <div class="badge-icon badge-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+              <path d="m9 13 2 2 4-4"></path>
+            </svg>
+          </div>
+          <div style="min-width:0">
+            <div id="chosen-folder-name" class="summary-name">Seçilen klasör</div>
+            <div id="chosen-folder-meta" class="summary-meta">0 dosya</div>
+          </div>
+        </div>
+        <button id="btn-change-folder" type="button" class="pill-btn" style="font-weight:600">Değiştir</button>
+      </div>
+
+      <p class="choose-label stagger-1">Ne yapmak istiyorsun?</p>
+
+      <div class="options-grid">
+        <button id="btn-pick-new-repo" type="button" class="option-card stagger-2">
+          <div class="badge-icon badge-green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </div>
+          <div>
+            <div class="option-title">Yeni Repo Oluştur</div>
+            <p class="option-desc">Sıfırdan yeni bir GitHub reposu aç ve dosyalarını yükle.</p>
+          </div>
+        </button>
+
+        <button id="btn-pick-existing-repo" type="button" class="option-card stagger-3">
+          <div class="badge-icon badge-blue">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>
+              <circle cx="12" cy="13" r="2"></circle>
+              <path d="M14 13h3"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="option-title">Mevcut Repoya Yükle</div>
+            <p class="option-desc">Var olan bir reponu seç ve güncellemeni tek tıkla gönder.</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex-center stagger-3">
+        <button id="btn-toggle-preview" type="button" class="text-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span id="btn-toggle-preview-text">Dosyaları gör</span>
+        </button>
+      </div>
+
+      <div id="preview-drawer" class="hidden soft-card preview-drawer"></div>
+    </section>
+
+    <!-- VIEW 3A: Create New Repo -->
+    <section id="view-new-repo" class="hidden stack-gap anim-view">
+      <div class="top-nav-row">
+        <button id="btn-back-from-new" type="button" class="nav-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+          Geri
+        </button>
+        <span id="new-repo-file-pill" style="font-size:12px;font-weight:600;color:var(--muted)">0 dosya</span>
+      </div>
+
+      <div class="soft-card form-card">
+        <div>
+          <h2 class="form-title">Yeni Repo Oluştur</h2>
+          <p class="form-sub">İsmini yaz, oluşturup dosyalarını otomatik gönderelim.</p>
+        </div>
+
+        <div>
+          <label for="new-repo-name" class="field-label">Repo Adı</label>
+          <input id="new-repo-name" type="text" placeholder="benim-projem" class="field-input mono" />
+        </div>
+
+        <div>
+          <span class="field-label">Görünürlük</span>
+          <div class="seg-toggle">
+            <button id="vis-public" type="button" class="seg-btn active">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              Herkese Açık
+            </button>
+            <button id="vis-private" type="button" class="seg-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Gizli
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="new-commit-msg" class="field-label">Commit Notu <span style="font-weight:400;color:var(--muted-2)">(isteğe bağlı)</span></label>
+          <input id="new-commit-msg" type="text" placeholder="İlk yükleme" class="field-input" />
+        </div>
+
+        <button id="btn-create-and-upload" type="button" class="btn-primary btn-full">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Oluştur ve Yükle
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3B: Existing Repo Picker -->
+    <section id="view-existing-repo" class="hidden stack-gap anim-view">
+      <div class="top-nav-row">
+        <button id="btn-back-from-existing" type="button" class="nav-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+          Geri
+        </button>
+        <button id="btn-refresh-repos" type="button" class="nav-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+          Yenile
+        </button>
+      </div>
+
+      <div class="soft-card form-card">
+        <div>
+          <h2 class="form-title">Repo Seç</h2>
+          <p class="form-sub">Dosyalarını göndermek istediğin repoya dokun.</p>
+        </div>
+
+        <div class="input-wrap">
+          <span class="input-icon-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </span>
+          <input id="repo-search" type="text" placeholder="Repo ara..." class="field-input with-icon-left" />
+        </div>
+
+        <div id="repo-list" class="repo-list">
+          <div style="padding:28px 0;text-align:center;font-size:12px;color:var(--muted-2)">Repolar yükleniyor...</div>
+        </div>
+
+        <div id="existing-selected-bar" class="hidden selected-bar">
+          <div class="row-2-1">
+            <input id="existing-commit-msg" type="text" placeholder="Commit notu" class="field-input" style="height:42px;font-size:13px" />
+            <input id="existing-branch" type="text" value="main" aria-label="Branch" class="field-input mono" style="height:42px;text-align:center;padding:0 10px" />
+          </div>
+          <button id="btn-upload-existing" type="button" class="btn-primary btn-full">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span id="btn-upload-existing-text">Repoya Yükle</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Uploading -->
+    <section id="view-uploading" class="hidden anim-view">
+      <div class="soft-card upload-card">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 96 96">
+            <circle class="ring-bg" cx="48" cy="48" r="40"></circle>
+            <circle id="ring-fg" class="ring-fg" cx="48" cy="48" r="40"></circle>
+          </svg>
+          <span id="upload-percent" class="ring-pct">0%</span>
+        </div>
+
+        <div>
+          <h2 class="form-title">Yükleniyor<span class="dots-row"><span></span><span></span><span></span></span></h2>
+          <p id="upload-status-text" class="form-sub">Hazırlanıyor</p>
+        </div>
+
+        <div class="progress-bar-track">
+          <div id="upload-bar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Success + Live Uploaded Files + Latest Actions -->
+    <section id="view-success" class="hidden anim-view">
+      <div id="success-card" class="soft-card success-card" style="padding:30px 22px 24px">
+        <div class="success-circle" style="width:66px;height:66px">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+            <path class="check-path" d="M9 18.5L15 24.5L27 11.5" stroke="#059669" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="hero-title" style="font-size:22px">GitHub'a yüklendi!</h2>
+          <p id="success-desc" class="hero-sub" style="margin-top:5px"></p>
+        </div>
+
+        <!-- Uploaded files list -->
+        <div id="uploaded-files-box" class="uploaded-files-box"></div>
+      </div>
+
+      <!-- Live Latest Actions Section -->
+      <div id="actions-section" class="actions-section">
+        <div class="actions-header">
+          <span class="actions-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Actions
+          </span>
+          <a id="link-actions-all" href="#" target="_blank" rel="noopener noreferrer" class="actions-all-btn">
+            Tümünü Gör →
+          </a>
+        </div>
+        <div id="actions-latest-slot" class="success-empty-actions">
+          Actions durumu kontrol ediliyor...
+        </div>
+      </div>
+
+      <!-- Bottom Buttons -->
+      <div class="success-bottom-bar">
+        <a id="link-success-repo" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="height:46px;min-width:148px;font-size:13.5px;border-radius:999px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          Repo'yu Aç
+        </a>
+        <a id="link-success-commit" href="#" target="_blank" rel="noopener noreferrer" class="btn-soft" style="border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px rgba(15,23,42,0.045)">
+          Commit'i Gör
+        </a>
+      </div>
+      <div class="flex-center" style="margin-top:8px">
+        <button id="btn-start-over" type="button" class="text-btn">Yeni klasör yükle</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal Sheet -->
+  <div id="modal-settings" class="hidden modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title">Ayarlar</h3>
+        <button id="btn-close-settings" type="button" class="icon-btn" style="width:34px;height:34px;border-radius:999px;box-shadow:none;background:#f1f5f9" aria-label="Kapat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- GitHub Account -->
+        <div>
+          <div class="section-cap">GitHub Hesabı</div>
+
+          <div id="settings-auth-form" style="display:flex;flex-direction:column;gap:12px">
+            <div class="input-wrap">
+              <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub Token yapıştır (ghp_...)" class="field-input mono with-icon-right" />
+              <button id="btn-toggle-token-vis" type="button" class="input-icon-right" aria-label="Göster/Gizle">
+                <svg id="icon-eye" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+
+            <div class="muted-row">
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer">
+                <input id="chk-remember-token" type="checkbox" checked style="accent-color:#0f172a;width:15px;height:15px" />
+                Bu cihazda hatırla
+              </label>
+              <a href="https://github.com/settings/tokens/new?scopes=repo&description=GitKolay" target="_blank" rel="noopener noreferrer" class="link-blue">
+                Token al ↗
+              </a>
+            </div>
+
+            <button id="btn-connect-gh" type="button" class="btn-primary btn-full" style="height:46px;font-size:14px">
+              GitHub'a Bağlan
+            </button>
+
+            <div id="auth-error" class="hidden auth-err"></div>
+          </div>
+
+          <div id="settings-auth-connected" class="hidden profile-box">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              <img id="user-avatar" src="" alt="" class="profile-avatar" />
+              <div style="min-width:0">
+                <div id="user-name" class="profile-name"></div>
+                <div id="user-login" class="profile-handle"></div>
+              </div>
+            </div>
+            <button id="btn-logout-gh" type="button" class="pill-btn" style="font-weight:600">Çıkış</button>
+          </div>
+        </div>
+
+        <!-- Filters with smooth switches -->
+        <div class="divider-top">
+          <div class="section-cap">Otomatik Temizleyici</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label class="toggle-row">
+              <span>Ana klasör adını çıkar</span>
+              <span class="switch"><input id="chk-strip-root" type="checkbox" checked /><span class="slider"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><code class="mono" style="font-size:12px">node_modules</code> klasörünü atla</span>
+              <span class="switch"><input type="checkbox" data-ignore="node_modules" checked class="chk-ignore" /><span class="slider"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><code class="mono" style="font-size:12px">.git</code> klasörünü atla</span>
+              <span class="switch"><input type="checkbox" data-ignore=".git" checked class="chk-ignore" /><span class="slider"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><code class="mono" style="font-size:12px">__pycache__ / .venv</code> atla</span>
+              <span class="switch"><input type="checkbox" data-ignore="py" checked class="chk-ignore" /><span class="slider"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><code class="mono" style="font-size:12px">.DS_Store / Thumbs.db</code> atla</span>
+              <span class="switch"><input type="checkbox" data-ignore="junk" checked class="chk-ignore" /><span class="slider"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="divider-top">
+          <div class="muted-row" style="margin-bottom:10px">
+            <span class="section-cap" style="margin:0">Son Yüklemeler</span>
+            <button id="btn-clear-history" type="button" style="border:none;background:transparent;color:var(--muted-2);font-size:11.5px;font-weight:600;cursor:pointer">Temizle</button>
+          </div>
+          <div id="history-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted-2)">
+            <div style="text-align:center;padding:8px 0">Henüz yükleme yok.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const storage = {
+      get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+      remove(k) { try { localStorage.removeItem(k); } catch {} }
+    };
+
+    const STORAGE_TOKEN = 'gitkolay_token';
+    const STORAGE_HISTORY = 'gitkolay_history';
+
+    const state = {
+      token: '',
+      user: null,
+      repos: [],
+      selectedRepo: null,
+      newRepoPrivate: false,
+      rawFiles: [],
+      filteredFiles: [],
+      skippedCount: 0,
+      pendingAction: null,
+      uploading: false,
+      history: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(b) {
+      if (!b) return '0 B';
+      const k = 1024, u = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.min(Math.floor(Math.log(b) / Math.log(k)), u.length - 1);
+      return `${(b / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${u[i]}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = $('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translate(-50%, -8px) scale(0.94)';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function showView(name) {
+      ['view-home', 'view-choose', 'view-new-repo', 'view-existing-repo', 'view-uploading', 'view-success'].forEach(id => {
+        const el = $(id);
+        if (id === `view-${name}`) {
+          el.classList.remove('hidden');
+          // Restart entrance animation cleanly
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    let actionsPollTimer = null;
+    let relativeTimeTimer = null;
+    let lastUploadContext = null; // { owner, repo, branch, uploadedAt, groupedEntries }
+
+    function stopLivePolling() {
+      if (actionsPollTimer) { clearTimeout(actionsPollTimer); actionsPollTimer = null; }
+      if (relativeTimeTimer) { clearInterval(relativeTimeTimer); relativeTimeTimer = null; }
+    }
+
+    function formatRelativeTr(isoOrMs) {
+      const ts = typeof isoOrMs === 'number' ? isoOrMs : new Date(isoOrMs).getTime();
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 15) return 'Az önce';
+      if (diffSec < 60) return `${diffSec} saniye önce`;
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return `${min} dakika önce`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} saat önce`;
+      const day = Math.floor(hr / 24);
+      return `${day} gün önce`;
+    }
+
+    function formatDuration(startIso, endIso) {
+      const start = new Date(startIso).getTime();
+      const end = endIso ? new Date(endIso).getTime() : Date.now();
+      const sec = Math.max(0, Math.floor((end - start) / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    // Group uploaded file paths like GitHub (collapsing single-child folder chains like .github/workflows)
+    function groupUploadedPaths(paths) {
+      const folderMap = new Map(); // top -> list of subpaths
+      const topFiles = [];
+
+      for (const p of paths) {
+        const clean = p.replace(/^\/+/, '');
+        const idx = clean.indexOf('/');
+        if (idx === -1) {
+          topFiles.push(clean);
+        } else {
+          const top = clean.slice(0, idx);
+          const rest = clean.slice(idx + 1);
+          if (!folderMap.has(top)) folderMap.set(top, []);
+          folderMap.get(top).push(rest);
+        }
+      }
+
+      const entries = [];
+      for (const [top, subs] of folderMap.entries()) {
+        let label = top;
+        let currentSubs = subs.slice();
+        while (currentSubs.length > 0 && currentSubs.every(s => s.includes('/'))) {
+          const firstSegs = currentSubs.map(s => s.split('/')[0]);
+          if (firstSegs.every(seg => seg === firstSegs[0])) {
+            label = `${label}/${firstSegs[0]}`;
+            currentSubs = currentSubs.map(s => s.slice(firstSegs[0].length + 1));
+          } else {
+            break;
+          }
+        }
+        entries.push({ name: label, isDir: true });
+      }
+      for (const f of topFiles) {
+        entries.push({ name: f, isDir: false });
+      }
+      return entries;
+    }
+
+    function renderUploadedFilesList() {
+      const box = $('uploaded-files-box');
+      if (!lastUploadContext) return;
+      const timeLabel = formatRelativeTr(lastUploadContext.uploadedAt);
+      const clockSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+      const folderSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#64748b" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path></svg>';
+      const fileSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>';
+
+      const maxShow = 10;
+      const items = lastUploadContext.groupedEntries;
+      const shown = items.slice(0, maxShow);
+      let html = shown.map(item => `
+        <div class="uploaded-file-row">
+          <div class="uf-left">
+            <span class="uf-icon">${item.isDir ? folderSvg : fileSvg}</span>
+            <span class="uf-name">${escapeHtml(item.name)}</span>
+          </div>
+          <span class="uf-time">${clockSvg}${escapeHtml(timeLabel)}</span>
+        </div>
+      `).join('');
+
+      if (items.length > maxShow) {
+        html += `<div class="uploaded-file-row" style="justify-content:center;color:var(--muted-2);font-size:11.5px">+${items.length - maxShow} öğe daha</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    async function pollLatestAction() {
+      if (!lastUploadContext) return;
+      const { owner, repo, commitSha, uploadedAt, branch: ctxBranch } = lastUploadContext;
+      const slot = $('actions-latest-slot');
+      const ageMs = Date.now() - uploadedAt;
+
+      try {
+        // Cache-busting + fetch latest 5 runs so we NEVER get stuck showing an older completed run
+        const data = await ghFetch(`/repos/${owner}/${repo}/actions/runs?per_page=5&_t=${Date.now()}`, { cache: 'no-store' });
+        const runs = data && Array.isArray(data.workflow_runs) ? data.workflow_runs : [];
+
+        // Match the run created for THIS exact commit (or created after upload)
+        let run = commitSha ? runs.find(r => r.head_sha === commitSha) : null;
+        if (!run && runs.length > 0) {
+          const latest = runs[0];
+          const latestCreated = new Date(latest.created_at).getTime();
+          if (latestCreated >= uploadedAt - 10000) {
+            run = latest;
+          }
+        }
+
+        // Still waiting for GitHub to spawn the new run for this push
+        if (!run) {
+          if (ageMs < 45000) {
+            slot.className = '';
+            slot.innerHTML = `
+              <div class="action-run-card" style="cursor:default">
+                <div class="ar-left">
+                  <div class="ar-status-icon running">
+                    <svg class="spinner" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+                  </div>
+                  <div style="min-width:0">
+                    <div class="ar-title">Actions başlatılıyor...</div>
+                    <div class="ar-sub">Yeni gönderim için workflow bekleniyor</div>
+                  </div>
+                </div>
+                <div class="ar-right">
+                  <span class="ar-branch">${escapeHtml(ctxBranch || 'main')}</span>
+                </div>
+              </div>
+            `;
+            actionsPollTimer = setTimeout(pollLatestAction, 5000);
+            return;
+          }
+          // After 45s with no new run spawned, show the latest existing run (if any)
+          run = runs[0] || null;
+          if (!run) {
+            slot.className = 'success-empty-actions';
+            slot.textContent = 'Bu repoda çalışan bir Action bulunamadı.';
+            return;
+          }
+        }
+
+        const isCompleted = run.status === 'completed';
+        const isRunning = run.status === 'in_progress';
+        const isSuccess = isCompleted && run.conclusion === 'success';
+        const isFailed = isCompleted && !isSuccess;
+
+        let iconClass = 'queued';
+        let iconInner = '•';
+        let stateText = 'Sırada...';
+        if (isSuccess) {
+          iconClass = 'success';
+          iconInner = '✓';
+          stateText = formatRelativeTr(run.updated_at || run.created_at);
+        } else if (isFailed) {
+          iconClass = 'failure';
+          iconInner = '✕';
+          stateText = `Başarısız • ${formatRelativeTr(run.updated_at || run.created_at)}`;
+        } else if (isRunning) {
+          iconClass = 'running';
+          iconInner = '<svg class="spinner" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>';
+          stateText = 'Çalışıyor...';
+        }
+
+        const title = run.display_title || run.name || 'Workflow';
+        const wfName = run.name || 'Action';
+        const runNum = run.run_number ? ` #${run.run_number}` : '';
+        const branch = run.head_branch || ctxBranch || 'main';
+        const dur = formatDuration(run.run_started_at || run.created_at, isCompleted ? run.updated_at : null);
+        const clockSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+
+        slot.className = '';
+        slot.innerHTML = `
+          <a href="${escapeHtml(run.html_url || `https://github.com/${owner}/${repo}/actions`)}" target="_blank" rel="noopener noreferrer" class="action-run-card">
+            <div class="ar-left">
+              <div class="ar-status-icon ${iconClass}">${iconInner}</div>
+              <div style="min-width:0">
+                <div class="ar-title">${escapeHtml(title)}</div>
+                <div class="ar-sub">${escapeHtml(wfName + runNum)} · ${escapeHtml(stateText)}</div>
+              </div>
+            </div>
+            <div class="ar-right">
+              <span class="ar-branch">${escapeHtml(branch)}</span>
+              <span class="ar-dur">${clockSvg}${escapeHtml(dur)}</span>
+            </div>
+          </a>
+        `;
+
+        // Refresh Actions panel every 5 seconds continuously while this screen is open
+        actionsPollTimer = setTimeout(pollLatestAction, 5000);
+      } catch (err) {
+        slot.className = 'success-empty-actions';
+        slot.textContent = 'Actions bilgisi alınamadı, tekrar deneniyor...';
+        actionsPollTimer = setTimeout(pollLatestAction, 5000);
+      }
+    }
+
+    function startSuccessLiveView(owner, repo, branch, uploadedPaths, commitSha) {
+      stopLivePolling();
+      lastUploadContext = {
+        owner,
+        repo,
+        branch,
+        commitSha: commitSha || null,
+        uploadedAt: Date.now(),
+        groupedEntries: groupUploadedPaths(uploadedPaths)
+      };
+      $('link-actions-all').href = `https://github.com/${owner}/${repo}/actions`;
+      renderUploadedFilesList();
+      // Give GitHub 1.2s head start before first check, then poll until complete
+      pollLatestAction();
+      relativeTimeTimer = setInterval(renderUploadedFilesList, 15000);
+    }
+
+    function spawnConfetti() {
+      const card = $('success-card');
+      const colors = ['#10b981', '#2563eb', '#f59e0b', '#0f172a', '#34d399', '#60a5fa'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('span');
+        p.className = 'confetti-piece';
+        const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+        const dist = 70 + Math.random() * 95;
+        p.style.left = '50%';
+        p.style.top = '90px';
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * dist - 20}px`);
+        p.style.setProperty('--rot', `${(Math.random() - 0.5) * 520}deg`);
+        card.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    async function ghFetch(path, options = {}) {
+      const url = path.startsWith('http') ? path : `https://api.github.com${path}`;
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Authorization': `Bearer ${state.token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
+      if (!res.ok) {
+        const err = new Error(data?.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    function updateAuthUI() {
+      const c = !!state.user;
+      $('header-status-dot').classList.toggle('connected', c);
+      $('pill-dot').classList.toggle('connected', c);
+      $('pill-text').textContent = c ? `@${state.user.login} bağlı` : "GitHub bağlı değil — Ayarlar'dan bağla";
+      $('settings-auth-form').classList.toggle('hidden', c);
+      $('settings-auth-connected').classList.toggle('hidden', !c);
+      if (c) {
+        $('user-avatar').src = state.user.avatar_url || '';
+        $('user-name').textContent = state.user.name || state.user.login;
+        $('user-login').textContent = `@${state.user.login}`;
+      }
+    }
+
+    function openSettings() {
+      renderHistory();
+      $('modal-settings').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      $('modal-settings').classList.add('hidden');
+    }
+
+    async function connectGitHub(tokenOverride) {
+      const raw = (tokenOverride !== undefined ? tokenOverride : $('token-input').value).trim();
+      const errEl = $('auth-error');
+      errEl.classList.add('hidden');
+      if (!raw) {
+        errEl.textContent = 'Lütfen GitHub token kodunu yapıştır.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = $('btn-connect-gh');
+      btn.disabled = true;
+      btn.textContent = 'Bağlanıyor...';
+
+      try {
+        state.token = raw;
+        const user = await ghFetch('/user');
+        state.user = user;
+        if ($('chk-remember-token').checked) storage.set(STORAGE_TOKEN, raw);
+        else storage.remove(STORAGE_TOKEN);
+        updateAuthUI();
+        showToast(`Bağlandı: @${user.login}`, 'success');
+        await loadRepos();
+        if (state.pendingAction) {
+          const act = state.pendingAction;
+          state.pendingAction = null;
+          closeSettings();
+          showView(act === 'new' ? 'new-repo' : 'existing-repo');
+        }
+      } catch (err) {
+        state.token = '';
+        state.user = null;
+        updateAuthUI();
+        errEl.textContent = err.status === 401 ? 'Token geçersiz veya süresi dolmuş.' : `Hata: ${err.message}`;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "GitHub'a Bağlan";
+      }
+    }
+
+    function logoutGitHub() {
+      storage.remove(STORAGE_TOKEN);
+      state.token = '';
+      state.user = null;
+      state.repos = [];
+      state.selectedRepo = null;
+      $('token-input').value = '';
+      updateAuthUI();
+      showToast('Çıkış yapıldı');
+    }
+
+    async function loadRepos() {
+      const listEl = $('repo-list');
+      listEl.innerHTML = `<div style="padding:26px 0;text-align:center;font-size:12px;color:var(--muted-2)">Repolar yükleniyor...</div>`;
+      try {
+        const repos = await ghFetch('/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
+        state.repos = Array.isArray(repos) ? repos : [];
+        renderRepos();
+      } catch (err) {
+        listEl.innerHTML = `<div style="padding:22px 0;text-align:center;font-size:12px;color:#dc2626">Yüklenemedi: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderRepos() {
+      const q = $('repo-search').value.trim().toLowerCase();
+      const listEl = $('repo-list');
+      const items = state.repos.filter(r => r.full_name.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q));
+      if (!items.length) {
+        listEl.innerHTML = `<div style="padding:26px 0;text-align:center;font-size:12px;color:var(--muted-2)">Repo bulunamadı.</div>`;
+        return;
+      }
+      listEl.innerHTML = items.map(repo => {
+        const sel = state.selectedRepo && state.selectedRepo.id === repo.id;
+        return `
+          <button type="button" data-repo-id="${repo.id}" class="repo-item ${sel ? 'selected' : ''}">
+            <div style="min-width:0">
+              <div class="repo-item-name">${escapeHtml(repo.name)}</div>
+              <div class="repo-item-meta">${escapeHtml(repo.owner.login)} • ${repo.private ? 'Gizli' : 'Açık'}</div>
+            </div>
+            <span style="font-size:15px;opacity:${sel ? '1' : '0.45'}">${sel ? '✓' : '›'}</span>
+          </button>
+        `;
+      }).join('');
+      listEl.querySelectorAll('button[data-repo-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.repos.find(x => x.id === Number(btn.dataset.repoId));
+          if (!r) return;
+          state.selectedRepo = r;
+          $('existing-branch').value = r.default_branch || 'main';
+          $('btn-upload-existing-text').textContent = `${r.name} reposuna yükle`;
+          $('existing-selected-bar').classList.remove('hidden');
+          renderRepos();
+        });
+      });
+    }
+
+    function getIgnores() {
+      const s = new Set();
+      document.querySelectorAll('.chk-ignore').forEach(c => { if (c.checked) s.add(c.dataset.ignore); });
+      return s;
+    }
+
+    function isIgnored(path, ignores) {
+      const parts = path.split('/');
+      const name = parts[parts.length - 1];
+      if (ignores.has('node_modules') && parts.includes('node_modules')) return true;
+      if (ignores.has('.git') && parts.includes('.git')) return true;
+      if (ignores.has('py') && (parts.includes('__pycache__') || parts.includes('.venv') || parts.includes('venv'))) return true;
+      if (ignores.has('junk') && (name === '.DS_Store' || name === 'Thumbs.db' || name === 'desktop.ini')) return true;
+      return false;
+    }
+
+    // Pure zero-CDN ZIP reader (works natively on Android WebView, iOS Safari 16.4+, Windows WebView2)
+    async function extractZipFile(zipFile) {
+      const buf = new Uint8Array(await zipFile.arrayBuffer());
+      const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const td = new TextDecoder('utf-8');
+
+      // Find End of Central Directory (0x06054b50)
+      let eocdOffset = -1;
+      const minEocd = Math.max(0, buf.length - 65557);
+      for (let i = buf.length - 22; i >= minEocd; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) throw new Error('Geçerli bir ZIP dosyası değil.');
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const results = [];
+      let ptr = cdOffset;
+
+      for (let i = 0; i < totalEntries; i++) {
+        if (ptr + 46 > buf.length || view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localOffset = view.getUint32(ptr + 42, true);
+        const rawName = td.decode(buf.subarray(ptr + 46, ptr + 46 + nameLen)).replace(/\\/g, '/');
+        ptr += 46 + nameLen + extraLen + commentLen;
+
+        if (!rawName || rawName.endsWith('/') || rawName.startsWith('__MACOSX/')) continue;
+        if (localOffset + 30 > buf.length || view.getUint32(localOffset, true) !== 0x04034b50) continue;
+
+        const lNameLen = view.getUint16(localOffset + 26, true);
+        const lExtraLen = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+        const compData = buf.subarray(dataStart, dataStart + compSize);
+
+        let fileBytes;
+        if (method === 0) {
+          fileBytes = compData;
+        } else if (method === 8) {
+          if (typeof DecompressionStream === 'undefined') {
+            throw new Error('Bu tarayıcı ZIP açmayı desteklemiyor. Dosyaları çıkarıp seç.');
+          }
+          const ds = new DecompressionStream('deflate-raw');
+          const stream = new Blob([compData]).stream().pipeThrough(ds);
+          fileBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        } else {
+          continue;
+        }
+
+        const baseName = rawName.split('/').pop() || 'file';
+        results.push({ file: new File([fileBytes], baseName), rawPath: rawName });
+      }
+      return results;
+    }
+
+    async function handlePickedFileList(fileList) {
+      const arr = Array.from(fileList || []);
+      if (!arr.length) return;
+      // If user selected a single .zip file, automatically extract its full folder structure!
+      if (arr.length === 1 && /\.zip$/i.test(arr[0].name)) {
+        try {
+          showToast('ZIP açılıyor...', 'info');
+          const extracted = await extractZipFile(arr[0]);
+          if (!extracted.length) {
+            showToast('ZIP boş görünüyor', 'error');
+            return;
+          }
+          showToast(`${extracted.length} dosya çıkarıldı`, 'success');
+          ingestFiles(extracted);
+        } catch (err) {
+          showToast(err.message || 'ZIP okunamadı', 'error');
+        }
+        return;
+      }
+      const items = arr.map(f => ({ file: f, rawPath: f.webkitRelativePath || f.name }));
+      ingestFiles(items);
+    }
+
+    function detectMobileUI() {
+      const isDesktopExe = !!(window.pywebview && window.pywebview.api);
+      const isMobile = !isDesktopExe && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      if (isMobile) {
+        $('btn-hero-primary').setAttribute('for', 'input-zip');
+        $('btn-hero-primary-text').textContent = 'Klasör (.zip) Seç';
+        $('btn-hero-secondary').setAttribute('for', 'input-files');
+        $('btn-hero-secondary-text').textContent = 'veya çoklu dosya seç';
+        $('hero-sub').textContent = 'Telefonda klasörünü ZIP yapıp seç ya da birden fazla dosya yükle.';
+      }
+    }
+
+    function ingestFiles(items) {
+      if (!items || !items.length) return;
+      state.rawFiles = items;
+      applyFilters();
+      showView('choose');
+    }
+
+    function applyFilters() {
+      const ignores = getIgnores();
+      const stripRoot = $('chk-strip-root').checked;
+      let rootName = null;
+      if (state.rawFiles.length) {
+        const split = state.rawFiles.map(x => x.rawPath.split('/'));
+        if (split.every(p => p.length > 1) && split.every(p => p[0] === split[0][0])) {
+          rootName = split[0][0];
+        }
+      }
+      const out = [];
+      let skipped = 0;
+      for (const item of state.rawFiles) {
+        let rel = item.rawPath.replace(/^\/+/, '');
+        if (isIgnored(rel, ignores)) { skipped++; continue; }
+        if (stripRoot && rootName && rel.startsWith(rootName + '/')) rel = rel.slice(rootName.length + 1);
+        if (!rel) continue;
+        out.push({ file: item.file, targetPath: rel });
+      }
+      state.filteredFiles = out;
+      state.skippedCount = skipped;
+
+      const totalBytes = out.reduce((a, b) => a + (b.file.size || 0), 0);
+      $('chosen-folder-name').textContent = rootName || (out.length === 1 ? out[0].targetPath : 'Seçilen dosyalar');
+      $('chosen-folder-meta').textContent = `${out.length} dosya • ${formatBytes(totalBytes)}${skipped ? ` (${skipped} atlandı)` : ''}`;
+      $('new-repo-file-pill').textContent = `${out.length} dosya`;
+
+      if (rootName && !$('new-repo-name').value.trim()) {
+        $('new-repo-name').value = rootName.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-|-$/g, '');
+      }
+      renderPreviewDrawer();
+    }
+
+    function renderPreviewDrawer() {
+      const d = $('preview-drawer');
+      if (!state.filteredFiles.length) {
+        d.innerHTML = `<div style="padding:14px;text-align:center;font-size:12px;color:var(--muted-2)">Yüklenecek dosya kalmadı.</div>`;
+        return;
+      }
+      const list = state.filteredFiles.slice(0, 80);
+      let html = list.map(f => `
+        <div class="preview-row">
+          <span class="preview-path">${escapeHtml(f.targetPath)}</span>
+          <span class="preview-size">${formatBytes(f.file.size)}</span>
+        </div>
+      `).join('');
+      if (state.filteredFiles.length > 80) {
+        html += `<div style="padding:8px;text-align:center;font-size:11px;color:var(--muted-2)">+${state.filteredFiles.length - 80} dosya daha</div>`;
+      }
+      d.innerHTML = html;
+    }
+
+    async function readEntry(entry, prefix = '') {
+      if (entry.isFile) {
+        return new Promise(res => entry.file(f => res([{ file: f, rawPath: prefix ? `${prefix}/${f.name}` : f.name }]), () => res([])));
+      }
+      if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const all = [];
+        const batch = () => new Promise(res => reader.readEntries(e => { if (!e || !e.length) res(false); else { all.push(...e); res(true); } }, () => res(false)));
+        while (await batch()) {}
+        const out = [];
+        const next = prefix ? `${prefix}/${entry.name}` : entry.name;
+        for (const c of all) out.push(...await readEntry(c, next));
+        return out;
+      }
+      return [];
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const s = r.result || '';
+          const i = s.indexOf(',');
+          resolve(i >= 0 ? s.slice(i + 1) : s);
+        };
+        r.onerror = () => reject(new Error(`${file.name} okunamadı`));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function setProgress(pct, text) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      $('upload-bar').style.width = `${clamped}%`;
+      $('upload-percent').textContent = `${Math.round(clamped)}%`;
+      $('upload-status-text').textContent = text;
+      const circumference = 251.3;
+      $('ring-fg').style.strokeDashoffset = `${circumference - (clamped / 100) * circumference}`;
+    }
+
+    async function uploadToRepo(owner, repo, branch, message) {
+      if (state.uploading) return;
+      state.uploading = true;
+      showView('uploading');
+      setProgress(5, `${owner}/${repo} hazırlanıyor`);
+
+      try {
+        const fetchBase = async () => {
+          const ref = await ghFetch(`/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+          const commitSha = ref.object.sha;
+          const cObj = await ghFetch(`/repos/${owner}/${repo}/git/commits/${commitSha}`);
+          return { commitSha, treeSha: cObj.tree.sha };
+        };
+
+        let baseCommitSha = null, baseTreeSha = null;
+        try {
+          const base = await fetchBase();
+          baseCommitSha = base.commitSha;
+          baseTreeSha = base.treeSha;
+        } catch (err) {
+          if (err.status === 409 || err.status === 404) {
+            await new Promise(r => setTimeout(r, 1200));
+            try {
+              const base = await fetchBase();
+              baseCommitSha = base.commitSha;
+              baseTreeSha = base.treeSha;
+            } catch (err2) {
+              if (err2.status === 409 || err2.status === 404) {
+                try {
+                  const init = await ghFetch(`/repos/${owner}/${repo}/contents/README.md`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ message: 'Initial commit', content: btoa(`# ${repo}\n`), branch })
+                  });
+                  baseCommitSha = init.commit.sha;
+                  const cObj = await ghFetch(`/repos/${owner}/${repo}/git/commits/${baseCommitSha}`);
+                  baseTreeSha = cObj.tree.sha;
+                } catch (putErr) {
+                  if (putErr.status === 422) {
+                    const base = await fetchBase();
+                    baseCommitSha = base.commitSha;
+                    baseTreeSha = base.treeSha;
+                  } else {
+                    throw putErr;
+                  }
+                }
+              } else {
+                throw err2;
+              }
+            }
+          } else {
+            throw err;
+          }
+        }
+
+        const files = state.filteredFiles;
+        const treeEntries = [];
+        let done = 0, cursor = 0;
+        const worker = async () => {
+          while (cursor < files.length) {
+            const item = files[cursor++];
+            if (item.file.size > 95 * 1024 * 1024) { done++; continue; }
+            const base64 = await fileToBase64(item.file);
+            const blob = await ghFetch(`/repos/${owner}/${repo}/git/blobs`, {
+              method: 'POST',
+              body: JSON.stringify({ content: base64, encoding: 'base64' })
+            });
+            treeEntries.push({ path: item.targetPath, mode: '100644', type: 'blob', sha: blob.sha });
+            done++;
+            setProgress(10 + (done / files.length) * 76, `${done} / ${files.length} dosya yükleniyor`);
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(4, files.length) }, worker));
+
+        setProgress(90, 'Commit oluşturuluyor');
+        const newTree = await ghFetch(`/repos/${owner}/${repo}/git/trees`, {
+          method: 'POST',
+          body: JSON.stringify({ base_tree: baseTreeSha, tree: treeEntries })
+        });
+        const newCommit = await ghFetch(`/repos/${owner}/${repo}/git/commits`, {
+          method: 'POST',
+          body: JSON.stringify({ message, tree: newTree.sha, parents: [baseCommitSha] })
+        });
+        await ghFetch(`/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ sha: newCommit.sha, force: false })
+        });
+
+        setProgress(100, 'Tamamlandı!');
+        const repoUrl = `https://github.com/${owner}/${repo}/tree/${encodeURIComponent(branch)}`;
+        const commitUrl = `https://github.com/${owner}/${repo}/commit/${newCommit.sha}`;
+        $('success-desc').textContent = `${treeEntries.length} dosya ${owner}/${repo} reposuna gönderildi.`;
+        $('link-success-repo').href = repoUrl;
+        $('link-success-commit').href = commitUrl;
+        saveHistory({ repo: `${owner}/${repo}`, count: treeEntries.length, commitUrl, time: new Date().toISOString() });
+
+        await new Promise(r => setTimeout(r, 240));
+        showView('success');
+        spawnConfetti();
+        startSuccessLiveView(owner, repo, branch, treeEntries.map(e => e.path), newCommit.sha);
+      } catch (err) {
+        showToast(`Hata: ${err.message}`, 'error');
+        showView('choose');
+      } finally {
+        state.uploading = false;
+      }
+    }
+
+    async function handleCreateAndUpload() {
+      const name = $('new-repo-name').value.trim().replace(/\s+/g, '-');
+      if (!name) {
+        showToast('Repo adını yazmayı unutma', 'error');
+        $('new-repo-name').focus();
+        return;
+      }
+      if (!state.filteredFiles.length) {
+        showToast('Yüklenecek dosya yok', 'error');
+        return;
+      }
+      const btn = $('btn-create-and-upload');
+      btn.disabled = true;
+      btn.textContent = 'Repo açılıyor...';
+      try {
+        const repo = await ghFetch('/user/repos', {
+          method: 'POST',
+          body: JSON.stringify({ name, private: state.newRepoPrivate, auto_init: true })
+        });
+        state.repos.unshift(repo);
+        const msg = $('new-commit-msg').value.trim() || `İlk yükleme (${state.filteredFiles.length} dosya)`;
+        await uploadToRepo(repo.owner.login, repo.name, repo.default_branch || 'main', msg);
+      } catch (err) {
+        showToast(`Repo açılamadı: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Oluştur ve Yükle';
+      }
+    }
+
+    function loadHistory() {
+      try { state.history = JSON.parse(storage.get(STORAGE_HISTORY) || '[]'); }
+      catch { state.history = []; }
+    }
+
+    function saveHistory(entry) {
+      state.history.unshift(entry);
+      if (state.history.length > 15) state.history = state.history.slice(0, 15);
+      storage.set(STORAGE_HISTORY, JSON.stringify(state.history));
+    }
+
+    function renderHistory() {
+      const el = $('history-list');
+      if (!state.history.length) {
+        el.innerHTML = `<div style="text-align:center;padding:8px 0">Henüz yükleme yok.</div>`;
+        return;
+      }
+      el.innerHTML = state.history.map(h => `
+        <a href="${escapeHtml(h.commitUrl)}" target="_blank" rel="noopener noreferrer" class="history-item">
+          <div style="min-width:0">
+            <div style="font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(h.repo)}</div>
+            <div style="font-size:11px;color:var(--muted-2)">${h.count} dosya</div>
+          </div>
+          <span style="color:var(--muted-2)">↗</span>
+        </a>
+      `).join('');
+    }
+
+    function enableDesktopChrome() {
+      document.body.classList.add('is-desktop');
+    }
+
+    function bindEvents() {
+      // Frameless window controls (pywebview)
+      window.addEventListener('pywebviewready', () => {
+        enableDesktopChrome();
+      });
+      if (window.pywebview && window.pywebview.api) enableDesktopChrome();
+
+      $('btn-win-min').addEventListener('click', () => {
+        if (window.pywebview?.api?.minimize) window.pywebview.api.minimize();
+      });
+      $('btn-win-max').addEventListener('click', () => {
+        if (window.pywebview?.api?.toggle_maximize) window.pywebview.api.toggle_maximize();
+      });
+      $('btn-win-close').addEventListener('click', () => {
+        if (window.pywebview?.api?.close) window.pywebview.api.close();
+      });
+
+      // Navigation
+      $('btn-brand-home').addEventListener('click', () => { stopLivePolling(); showView(state.rawFiles.length ? 'choose' : 'home'); });
+      $('btn-open-settings').addEventListener('click', openSettings);
+      $('btn-status-pill').addEventListener('click', openSettings);
+      $('btn-close-settings').addEventListener('click', closeSettings);
+      $('modal-settings').addEventListener('click', (e) => { if (e.target === $('modal-settings')) closeSettings(); });
+
+      // Token visibility
+      $('btn-toggle-token-vis').addEventListener('click', () => {
+        const inp = $('token-input');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('icon-eye').innerHTML = show
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+          : '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>';
+      });
+
+      $('btn-connect-gh').addEventListener('click', () => connectGitHub());
+      $('token-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') connectGitHub(); });
+      $('btn-logout-gh').addEventListener('click', logoutGitHub);
+
+      // File pickers (supports folder on PC, .zip & multi-file on Android/iOS/PC)
+      const onFilesPicked = async (e) => {
+        const files = e.target.files;
+        await handlePickedFileList(files);
+        e.target.value = '';
+      };
+      $('input-folder').addEventListener('change', onFilesPicked);
+      $('input-files').addEventListener('change', onFilesPicked);
+      $('input-zip').addEventListener('change', onFilesPicked);
+
+      // Drag & drop
+      const dz = $('drop-zone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drop-active'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drop-active'); }));
+      dz.addEventListener('drop', async (e) => {
+        const dt = e.dataTransfer;
+        if (!dt) return;
+        const collected = [];
+        if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) {
+          for (const item of Array.from(dt.items)) {
+            const entry = item.webkitGetAsEntry();
+            if (entry) collected.push(...await readEntry(entry, ''));
+          }
+        } else if (dt.files) {
+          for (const f of Array.from(dt.files)) collected.push({ file: f, rawPath: f.webkitRelativePath || f.name });
+        }
+        if (collected.length === 1 && /\.zip$/i.test(collected[0].file.name)) {
+          await handlePickedFileList([collected[0].file]);
+        } else {
+          ingestFiles(collected);
+        }
+      });
+
+      // Choose screen
+      $('btn-change-folder').addEventListener('click', () => {
+        state.rawFiles = [];
+        state.filteredFiles = [];
+        $('new-repo-name').value = '';
+        $('preview-drawer').classList.add('hidden');
+        showView('home');
+      });
+
+      $('btn-pick-new-repo').addEventListener('click', () => {
+        if (!state.user) {
+          state.pendingAction = 'new';
+          showToast("Önce Ayarlar'dan GitHub'a bağlan");
+          openSettings();
+          return;
+        }
+        showView('new-repo');
+      });
+
+      $('btn-pick-existing-repo').addEventListener('click', () => {
+        if (!state.user) {
+          state.pendingAction = 'existing';
+          showToast("Önce Ayarlar'dan GitHub'a bağlan");
+          openSettings();
+          return;
+        }
+        renderRepos();
+        showView('existing-repo');
+      });
+
+      $('btn-toggle-preview').addEventListener('click', () => {
+        const hidden = $('preview-drawer').classList.toggle('hidden');
+        $('btn-toggle-preview-text').textContent = hidden ? 'Dosyaları gör' : 'Dosyaları gizle';
+      });
+
+      // New repo
+      $('btn-back-from-new').addEventListener('click', () => showView('choose'));
+      $('vis-public').addEventListener('click', () => {
+        state.newRepoPrivate = false;
+        $('vis-public').classList.add('active');
+        $('vis-private').classList.remove('active');
+      });
+      $('vis-private').addEventListener('click', () => {
+        state.newRepoPrivate = true;
+        $('vis-private').classList.add('active');
+        $('vis-public').classList.remove('active');
+      });
+      $('btn-create-and-upload').addEventListener('click', handleCreateAndUpload);
+
+      // Existing repo
+      $('btn-back-from-existing').addEventListener('click', () => showView('choose'));
+      $('btn-refresh-repos').addEventListener('click', loadRepos);
+      $('repo-search').addEventListener('input', renderRepos);
+      $('btn-upload-existing').addEventListener('click', () => {
+        if (!state.selectedRepo) return;
+        const msg = $('existing-commit-msg').value.trim() || `GitKolay ile güncellendi (${state.filteredFiles.length} dosya)`;
+        const branch = $('existing-branch').value.trim() || state.selectedRepo.default_branch || 'main';
+        uploadToRepo(state.selectedRepo.owner.login, state.selectedRepo.name, branch, msg);
+      });
+
+      // Filters
+      $('chk-strip-root').addEventListener('change', applyFilters);
+      document.querySelectorAll('.chk-ignore').forEach(c => c.addEventListener('change', applyFilters));
+
+      // Success
+      $('btn-start-over').addEventListener('click', () => {
+        stopLivePolling();
+        state.rawFiles = [];
+        state.filteredFiles = [];
+        state.selectedRepo = null;
+        $('new-repo-name').value = '';
+        $('new-commit-msg').value = '';
+        $('existing-commit-msg').value = '';
+        $('existing-selected-bar').classList.add('hidden');
+        showView('home');
+      });
+
+      // Clear history
+      $('btn-clear-history').addEventListener('click', () => {
+        state.history = [];
+        storage.remove(STORAGE_HISTORY);
+        renderHistory();
+        showToast('Geçmiş temizlendi');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      detectMobileUI();
+      loadHistory();
+      bindEvents();
+      updateAuthUI();
+      showView('home');
+      const saved = storage.get(STORAGE_TOKEN);
+      if (saved) {
+        $('token-input').value = saved;
+        connectGitHub(saved);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+GitKolay EXE ve APK Alma Rehberi (3 Adim)
+
+1. Bu klasorun icindeki TUM dosyalari (".github" klasoru dahil!) GitHub'da yeni bir repoya yukle.
+   (Kendi yaptigimiz gitkolay.html ile veya GitHub web sitesinden surukleyip birakabilirsin.)
+
+2. GitHub'da o reponun ust menusunden "Actions" sekmesine tikla.
+   2-3 dakika bekle; GitHub senin icin hem EXE hem APK dosyasini kendisi derleyecek.
+
+3. Islem yesil tik olunca ustune tikla ve en alttaki "Artifacts" bolumunden:
+   - GitKolay-Windows-EXE  (bilgisayarin icin .exe)
+   - GitKolay-Android-APK  (telefonun icin .apk)
+   dosyalarini indir. Bitti!
