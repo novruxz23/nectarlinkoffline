@@ -1208,6 +1208,95 @@
     .toast.success { background: #059669; }
     .toast.error { background: #dc2626; }
 
+
+    /* Quick Launch Logo Splash (Ctrl + F + G) */
+    @keyframes splashLogoPop {
+      0%   { opacity: 0; transform: scale(0.55) rotate(-14deg); }
+      55%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes splashTextRise {
+      0%   { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes splashPulse {
+      0%   { transform: scale(0.92); opacity: 0.55; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .quick-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(244, 245, 247, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      opacity: 1;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .quick-splash.fade-out {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      background: rgba(15, 23, 42, 0.12);
+      animation: splashPulse 0.95s ease-out infinite;
+    }
+    .splash-logo {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
+      animation: splashLogoPop 0.52s var(--bounce) both;
+    }
+    .splash-label {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      animation: splashTextRise 0.42s var(--spring) 0.16s both;
+    }
+    .splash-hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      animation: splashTextRise 0.42s var(--spring) 0.24s both;
+    }
+    .kbd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #334155;
+    }
+
     .spinner { animation: spin 0.85s linear infinite; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .link-blue { color: var(--blue); font-size: 12px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
@@ -1219,6 +1308,24 @@
   </style>
 </head>
 <body>
+
+  <!-- Quick Launch Logo Splash (Ctrl + F + G) -->
+  <div id="quick-splash" class="hidden quick-splash">
+    <div class="splash-logo-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-logo">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="6" y1="3" x2="6" y2="15"></line>
+          <circle cx="18" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="6" cy="4" r="2.2" fill="#10b981" stroke="none"></circle>
+          <path d="M18 9a9 9 0 0 1-9 9"></path>
+        </svg>
+      </div>
+    </div>
+    <div id="splash-label" class="splash-label">Dosya seç</div>
+    <div class="splash-hint">Açılıyor...</div>
+  </div>
 
   <!-- Toast Layer -->
   <div id="toast-container" class="toast-layer"></div>
@@ -1610,6 +1717,19 @@
               <span><code class="mono" style="font-size:12px">.DS_Store / Thumbs.db</code> atla</span>
               <span class="switch"><input type="checkbox" data-ignore="junk" checked class="chk-ignore" /><span class="slider"></span></span>
             </label>
+          </div>
+        </div>
+
+        <!-- Shortcut info -->
+        <div class="divider-top">
+          <div class="section-cap">Klavye Kısayolu</div>
+          <div class="muted-row" style="font-size:13px;color:#334155">
+            <span>Hızlı aç &amp; dosya seç</span>
+            <span style="display:inline-flex;gap:4px">
+              <span class="kbd-pill">Ctrl</span>
+              <span class="kbd-pill">F</span>
+              <span class="kbd-pill">G</span>
+            </span>
           </div>
         </div>
 
@@ -2449,6 +2569,33 @@
         </a>
       `).join('');
     }
+
+    let splashTimer = null;
+    window.triggerQuickLaunch = function() {
+      stopLivePolling();
+      closeSettings();
+      const sp = $('quick-splash');
+      sp.classList.remove('hidden', 'fade-out');
+      // Re-trigger logo pop animation
+      const logo = sp.querySelector('.splash-logo');
+      if (logo) {
+        logo.style.animation = 'none';
+        void logo.offsetWidth;
+        logo.style.animation = '';
+      }
+      showView('home');
+      if (splashTimer) clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => {
+        sp.classList.add('fade-out');
+        setTimeout(() => {
+          sp.classList.add('hidden');
+          sp.classList.remove('fade-out');
+        }, 280);
+        try {
+          $('input-folder').click();
+        } catch (e) {}
+      }, 820);
+    };
 
     function enableDesktopChrome() {
       document.body.classList.add('is-desktop');

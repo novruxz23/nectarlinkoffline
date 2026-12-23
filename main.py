@@ -2,6 +2,7 @@ import ctypes
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 import webview
 
@@ -30,7 +31,7 @@ def get_dpi_scale(hwnd):
         pass
     try:
         hdc = ctypes.windll.user32.GetDC(0)
-        dpi = ctypes.windll.gdi32.GetDeviceCaps(hdc, 88)  # LOGPIXELSX
+        dpi = ctypes.windll.gdi32.GetDeviceCaps(hdc, 88)
         ctypes.windll.user32.ReleaseDC(0, hdc)
         if dpi and dpi > 0:
             return dpi / 96.0
@@ -49,10 +50,9 @@ def apply_rounded_corners(window, radius=24, is_maximized=False):
     user32 = ctypes.windll.user32
     gdi32 = ctypes.windll.gdi32
 
-    # Remove Windows 10/11 frame shadow artifact outside rounded region on Win11
     try:
         DWMWA_WINDOW_CORNER_PREFERENCE = 33
-        pref = 1 if is_maximized else 2  # 1 = DONOTROUND, 2 = ROUND
+        pref = 1 if is_maximized else 2
         val = ctypes.c_int(pref)
         ctypes.windll.dwmapi.DwmSetWindowAttribute(
             ctypes.c_void_p(hwnd),
@@ -63,12 +63,10 @@ def apply_rounded_corners(window, radius=24, is_maximized=False):
     except Exception:
         pass
 
-    # Physically clip the window HWND (removes all 4 square white corners completely!)
     try:
         if is_maximized:
             user32.SetWindowRgn(ctypes.c_void_p(hwnd), None, True)
             return
-
         rect = (ctypes.c_long * 4)()
         if not user32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(rect)):
             return
@@ -76,14 +74,56 @@ def apply_rounded_corners(window, radius=24, is_maximized=False):
         h = rect[3] - rect[1]
         if w <= 0 or h <= 0:
             return
-
         scale = get_dpi_scale(hwnd)
         diameter = max(2, int(round(radius * 2 * scale)))
-        # CreateRoundRectRgn physically cuts off the 4 outer square corners
         rgn = gdi32.CreateRoundRectRgn(0, 0, w + 1, h + 1, diameter, diameter)
         user32.SetWindowRgn(ctypes.c_void_p(hwnd), rgn, True)
     except Exception:
         pass
+
+
+def bring_window_to_front(window):
+    if sys.platform != 'win32':
+        return
+    hwnd = get_window_hwnd(window)
+    if not hwnd:
+        return
+    try:
+        user32 = ctypes.windll.user32
+        SW_RESTORE = 9
+        user32.ShowWindow(ctypes.c_void_p(hwnd), SW_RESTORE)
+        user32.SetForegroundWindow(ctypes.c_void_p(hwnd))
+    except Exception:
+        pass
+
+
+def start_hotkey_listener(window, api, stop_event):
+    if sys.platform != 'win32':
+        return
+    user32 = ctypes.windll.user32
+    VK_CONTROL = 0x11
+    VK_F = 0x46
+    VK_G = 0x47
+    was_down = False
+    last_trigger = 0.0
+
+    while not stop_event.is_set():
+        ctrl = (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0
+        f_key = (user32.GetAsyncKeyState(VK_F) & 0x8000) != 0
+        g_key = (user32.GetAsyncKeyState(VK_G) & 0x8000) != 0
+        all_down = ctrl and f_key and g_key
+
+        if all_down and not was_down and (time.monotonic() - last_trigger > 1.0):
+            last_trigger = time.monotonic()
+            bring_window_to_front(window)
+            apply_rounded_corners(window, is_maximized=api._maximized)
+            try:
+                window.evaluate_js('if (window.triggerQuickLaunch) window.triggerQuickLaunch();')
+            except Exception:
+                pass
+
+        was_down = all_down
+        time.sleep(0.025)
 
 
 class WindowApi:
@@ -117,6 +157,7 @@ class WindowApi:
 
 if __name__ == '__main__':
     api = WindowApi()
+    stop_event = threading.Event()
     html_file = resource_path(os.path.join('www', 'index.html'))
     html_uri = Path(html_file).resolve().as_uri()
 
@@ -137,6 +178,16 @@ if __name__ == '__main__':
         apply_rounded_corners(window, is_maximized=api._maximized)
         threading.Timer(0.25, lambda: apply_rounded_corners(window, is_maximized=api._maximized)).start()
 
+    def on_closing():
+        stop_event.set()
+
     window.events.shown += schedule_round
     window.events.resized += lambda w, h: apply_rounded_corners(window, is_maximized=api._maximized)
+    window.events.closing += on_closing
+
+    hotkey_thread = threading.Thread(
+        target=start_hotkey_listener, args=(window, api, stop_event), daemon=True
+    )
+    hotkey_thread.start()
     webview.start(debug=False)
+    stop_event.set()
